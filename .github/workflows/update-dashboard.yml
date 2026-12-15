@@ -1,0 +1,40 @@
+name: Mise a jour automatique Dashboard N2
+
+on:
+  push:
+    paths:
+      - 'imports/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout depot
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installer les dependances
+        run: pip install pandas pypdf
+
+      - name: Executer la mise a jour du dashboard
+        run: python extract_pdf_and_update.py
+
+      - name: Commit et push si index.html a change
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --staged --quiet; then
+            git commit -m "MAJ automatique dashboard N2"
+            git push
+          else
+            echo "Aucun changement sur index.html"
+          fi
